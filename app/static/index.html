@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PM-USP CSSS Scholarship Voice Navigator</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-badge">NSP</div>
+        <div>
+          <h1>PM-USP CSSS Navigator</h1>
+          <p class="subtitle">Voice-first eligibility &amp; NSP guide • Hindi • Hinglish • English</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="audioToggleBtn" class="btn-secondary" type="button" title="Toggle voice playback">🔇 Audio: Off</button>
+        <select id="langSelect" aria-label="Preferred Language">
+          <option value="">Auto-detect</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="hinglish">Hinglish</option>
+          <option value="en">English</option>
+        </select>
+        <button id="resetBtn" class="btn-secondary" type="button">Reset</button>
+      </div>
+    </header>
+
+    <div class="privacy-banner">
+      🔒 Privacy First: Never share your Aadhaar number, OTP, or bank account number.
+    </div>
+
+    <div id="trackerBar" class="tracker-bar hidden">
+      <div class="tracker-top">
+        <span id="trackerLabel">Eligibility Check Progress</span>
+        <span id="trackerPct">0%</span>
+      </div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="factPills" class="fact-pills"></div>
+    </div>
+
+    <main id="chatBox" class="chat-box" aria-live="polite">
+      <div class="msg bot">
+        <p>Namaste! Choose an option below or tap <strong>Speak</strong> to check your <strong>PM-USP CSSS</strong> eligibility or ask any NSP question.</p>
+      </div>
+      <div id="starterGrid" class="starter-grid">
+        <button class="starter-card" data-prompt="I want to apply for a fresh scholarship in my 1st year">
+          <strong>🎓 Fresh Application</strong>
+          <span>Check 1st-year eligibility &amp; income rules</span>
+        </button>
+        <button class="starter-card" data-prompt="I want to renew my PM-USP CSSS scholarship">
+          <strong>🔄 Renewal Check</strong>
+          <span>Verify marks, attendance &amp; duration cap</span>
+        </button>
+        <button class="starter-card" data-prompt="How do I complete OTR and Face Authentication on NSP?">
+          <strong>📱 OTR &amp; FaceAuth Guide</strong>
+          <span>Step-by-step official NSP instructions</span>
+        </button>
+      </div>
+    </main>
+
+    <div id="quickChips" class="quick-chips hidden"></div>
+    <section id="summaryCard" class="summary-card hidden"></section>
+
+    <footer class="input-bar">
+      <button id="micBtn" class="btn-mic" type="button" title="Click to speak">
+        <span class="mic-icon">🎤</span>
+        <span class="mic-text">Speak</span>
+      </button>
+      <input
+        id="textInput"
+        type="text"
+        placeholder="Type or tap Speak (e.g., 1st year B.Tech, income 3 lakh)..."
+        autocomplete="off"
+      />
+      <button id="sendBtn" class="btn-primary" type="button">Send</button>
+    </footer>
+  </div>
+
+  <audio id="replyAudio" hidden></audio>
+  <script src="/static/app.js"></script>
+</body>
+</html>
