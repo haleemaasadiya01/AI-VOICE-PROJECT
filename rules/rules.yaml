@@ -1,0 +1,177 @@
+scheme_meta:
+  name: "PM-USP Central Sector Scheme of Scholarship for College and University Students (CSSS)"
+  portal: "National Scholarship Portal (scholarships.gov.in)"
+  pack_version: "FAQ_DOHE_CSSS 2025-26"
+  escalation_contact:
+    office: "Scholarship Division, Department of Higher Education, Ministry of Education"
+    phone: "011-20862360"
+    email: "ns1-scholarship@gov.in"
+  privacy_guardrails:
+    never_collect:
+      - "aadhaar_number"
+      - "otp"
+      - "bank_account_number"
+
+fact_questions:
+  course_category: "Are you studying B.Tech/BE, a general degree or postgraduate course, or another technical course?"
+  category: "Which category do you belong to: General, SC, ST or OBC?"
+  is_benchmark_disabled: "Do you have a disability of 40% or more?"
+
+fresh_eligibility:
+  - id: "FRESH_01_PERCENTILE"
+    field: "in_board_top_20_percentile_list"
+    operator: "eq"
+    value: true
+    ask: "Is your name on your Class 12 board's top 20 percentile list for your stream?"
+    unsure_message: "Your board publishes this list. Please check it or ask your nodal officer."
+    fail_reason: "Fresh applicants must be above the 80th percentile of successful candidates in their stream from their Class 12 board."
+    source: "FAQ_DOHE_CSSS.pdf, Q1 & Q10(a)"
+
+  - id: "FRESH_02_REGULAR_MODE"
+    field: "course_mode"
+    operator: "eq"
+    value: "regular"
+    ask: "Is your course regular, or is it distance/correspondence?"
+    fail_reason: "Students must be pursuing a regular course, not correspondence or distance mode."
+    source: "FAQ_DOHE_CSSS.pdf, Q1"
+
+  - id: "FRESH_03_NO_DIPLOMA"
+    field: "course_type"
+    operator: "ne"
+    value: "diploma"
+    ask: "Are you studying a degree course or a diploma course?"
+    fail_reason: "Diploma students are not eligible under the scheme."
+    source: "FAQ_DOHE_CSSS.pdf, Q1"
+
+  - id: "FRESH_04_NO_DROP_YEAR"
+    field: "took_drop_after_12th"
+    operator: "eq"
+    value: false
+    ask: "Did you take a gap year after Class 12 before joining college?"
+    fail_reason: "Students who took a drop after Class 12 are not eligible."
+    source: "FAQ_DOHE_CSSS.pdf, Q1"
+
+  - id: "FRESH_05_FIRST_YEAR_ADMISSION"
+    field: "is_first_year_regular_graduation"
+    operator: "eq"
+    value: true
+    ask: "Are you in the first year of a regular graduation course?"
+    fail_reason: "Fresh applications are for students who got admission in the first year of a regular graduation course."
+    source: "FAQ_DOHE_CSSS.pdf, Q10(a)"
+
+  - id: "FRESH_06_INCOME_LIMIT"
+    field: "annual_family_income_lakhs"
+    operator: "lte"
+    value: 4.5
+    ask: "What is your family's annual income, in lakhs?"
+    fail_reason: "Family income must be up to Rs. 4.5 lakh per annum."
+    source: "FAQ_DOHE_CSSS.pdf, Q1"
+
+  - id: "FRESH_07_NO_OTHER_SCHOLARSHIP"
+    field: "receiving_other_scholarship"
+    operator: "eq"
+    value: false
+    ask: "Are you receiving any other scholarship or fee reimbursement?"
+    fail_reason: "Students receiving any other scholarship or fee reimbursement are not eligible."
+    source: "FAQ_DOHE_CSSS.pdf, Q1"
+    conflict:
+      source: "student_FAQ.pdf, Q3"
+      note: "NSP allows one merit-based and multiple welfare-based schemes from AY 2026-27. It is unclear how this applies to CSSS."
+      on_true: "unsure_and_escalate"
+
+renewal_eligibility:
+  - id: "REN_01_PRIOR_BENEFICIARY"
+    field: "received_csss_previously"
+    operator: "eq"
+    value: true
+    ask: "Were you selected for the PM-USP CSSS scholarship in an earlier academic year?"
+    fail_reason: "Renewal applies only to students who were previously selected for a fresh PM-USP CSSS scholarship."
+    source: "FAQ_DOHE_CSSS.pdf, Q4 & Q10(b)"
+
+  - id: "REN_02_DURATION_LIMIT"
+    field: "years_already_received"
+    operator: "lt"
+    depends_on: "course_category"
+    value_by_course:
+      btech_be: 4
+      general_ug_pg: 5
+      other_technical: "unsure"
+    ask: "How many academic years have you already received this scholarship?"
+    fail_reason: "The scholarship is capped at 4 years for B.Tech/BE students and at 5 years overall for general courses."
+    source: "FAQ_DOHE_CSSS.pdf, Q3 & Q5"
+
+  - id: "REN_03_MIN_MARKS"
+    field: "prev_year_marks_pct"
+    operator: "gte"
+    value: 50.0
+    ask: "What percentage of marks did you score in your previous academic year?"
+    fail_reason: "Students must secure at least 50% marks for renewal."
+    source: "FAQ_DOHE_CSSS.pdf, Q5"
+
+  - id: "REN_04_MIN_ATTENDANCE"
+    field: "prev_year_attendance_pct"
+    operator: "gte"
+    value: 75.0
+    ask: "What was your attendance percentage in the previous academic year?"
+    fail_reason: "Students must maintain at least 75% attendance for renewal."
+    source: "FAQ_DOHE_CSSS.pdf, Q5"
+
+  - id: "REN_05_NO_OTHER_SCHOLARSHIP"
+    field: "receiving_other_scholarship"
+    operator: "eq"
+    value: false
+    ask: "Are you receiving a scholarship from any other department or ministry?"
+    fail_reason: "Renewal applicants must not receive a scholarship from any other department or ministry."
+    source: "FAQ_DOHE_CSSS.pdf, Q4"
+    conflict:
+      source: "student_FAQ.pdf, Q3"
+      note: "NSP allows one merit-based and multiple welfare-based schemes from AY 2026-27. It is unclear how this applies to CSSS renewal."
+      on_true: "unsure_and_escalate"
+
+prerequisites:
+  - id: "PRE_01_OTR_FACEAUTH"
+    check: "Complete One-Time Registration (OTR) with face authentication, using the NSP OTR app and the Face RD app."
+    source: "OTR_FAQ.pdf, Q4 & Q16; FAQ_DOHE_CSSS.pdf, Q11"
+
+  - id: "PRE_02_NAME_MATCH"
+    check: "Your name, father's name and roll number must exactly match your Class 12 marksheet. Your OTR details must match both your Aadhaar and your marksheet. If your Aadhaar name differs, get the Aadhaar corrected."
+    source: "FAQ_DOHE_CSSS.pdf, Q15(a) & Q15(e)"
+
+  - id: "PRE_03_NPCI_SEEDING"
+    check: "Use an active bank account that is seeded with your Aadhaar. Check it on NPCI BASE, or in your OTR profile under Aadhaar Seeding, Check it now."
+    source: "FAQ_DOHE_CSSS.pdf, Q6-Q9; OTR_FAQ.pdf, Q20; NSP_SOP.pdf, Section 4.2.1 (Precautions)"
+
+  - id: "PRE_04_ACTIVE_AISHE"
+    check: "Your college must be recognized by a regulatory body (UGC, AICTE etc.), listed on the AISHE portal, and marked ACTIVE there. Payment is not released to inactive institutes."
+    source: "FAQ_DOHE_CSSS.pdf, Q18 & Q29"
+
+  - id: "PRE_05_INSTITUTE_VERIFICATION"
+    check: "After final submission, get your application verified by your institute and the State Nodal Agency before the cut-off date. Unverified applications are treated as invalid."
+    source: "FAQ_DOHE_CSSS.pdf, Important Notes for the Applicants"
+
+  - id: "PRE_06_ACTIVE_MOBILE_EMAIL"
+    check: "Keep your own mobile number and a personal email ID active until the scholarship is disbursed. They cannot be changed during the process."
+    source: "FAQ_DOHE_CSSS.pdf, Q15(b) & Q15(d)"
+
+document_checklists:
+  note: "Keep copies of these documents ready. The institute's Nodal Officer may ask for them during verification."
+  note_source: "FAQ_DOHE_CSSS.pdf, Q19"
+  fresh:
+    - item: "Class 12 marksheet"
+      mandatory: true
+      source: "FAQ_DOHE_CSSS.pdf, Q19(a)"
+    - item: "Family income certificate (up to Rs. 4.5 lakh per annum)"
+      mandatory: true
+      source: "FAQ_DOHE_CSSS.pdf, Q1 & Q19(a)"
+    - item: "Category / caste certificate"
+      mandatory: false
+      condition: { field: "category", in: ["SC", "ST", "OBC"] }
+      source: "FAQ_DOHE_CSSS.pdf, Q2 & Q19(a)"
+    - item: "Disability certificate"
+      mandatory: false
+      condition: { field: "is_benchmark_disabled", eq: true }
+      source: "FAQ_DOHE_CSSS.pdf, Q2 & Q19(a)"
+  renewal:
+    - item: "Previous year marksheet"
+      mandatory: true
+      source: "FAQ_DOHE_CSSS.pdf, Q19(b)"
